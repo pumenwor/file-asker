@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>File Asker</title>
+
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="page-header">
+      <h1>File Asker</h1>
+
+      <p>
+        Ask questions about your documents and check the supporting passages.
+      </p>
+    </header>
+
+    <section class="notice" aria-label="Important notice">
+      <p>
+        <strong>Please note:</strong> AI answers can be incorrect.
+        Always check the supporting sources.
+      </p>
+
+      <p>
+        This is a learning project. Do not upload confidential information.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="documents-heading">
+      <h2 id="documents-heading">Documents</h2>
+
+      <p>
+        Choose a text file or a text-based PDF. File upload will be
+        connected in a later step.
+      </p>
+
+      <form id="upload-form">
+        <label for="document-file">Choose a document</label>
+
+        <input
+          id="document-file"
+          name="file"
+          type="file"
+          accept=".txt,.pdf"
+        >
+
+        <button type="submit">Upload document</button>
+      </form>
+
+      <h3>Available documents</h3>
+
+      <ul id="document-list">
+        <li>No documents uploaded yet.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="question-heading">
+      <h2 id="question-heading">Ask a question</h2>
+
+      <form id="question-form">
+        <label for="question">Your question</label>
+
+        <textarea
+          id="question"
+          name="question"
+          rows="4"
+          maxlength="2000"
+          placeholder="For example: What is the attendance policy?"
+          required
+        ></textarea>
+
+        <button type="submit">Ask</button>
+      </form>
+
+      <p
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </section>
+
+    <section class="card" aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Answer</h2>
+
+      <p id="answer">
+        Your answer will appear here.
+      </p>
+
+      <h3>Supporting sources</h3>
+
+      <div id="sources">
+        <p>Supporting passages will appear here.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>File Asker is an AI engineering learning project.</p>
+    </footer>
+
+  </main>
+</body>
+
+</html>
