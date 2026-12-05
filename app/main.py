@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from pathlib import Path
 
@@ -22,12 +22,12 @@ def home():
     return FileResponse(FRONTEND_DIR / "index.html")
 
 class EchoRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=2000)
 
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
 
 @app.post("/echo")
-def echo_message(request: EchoRequest):
-    return {"message": request.message}
+def echo_message(payload: EchoRequest):
+    return {"message": payload.message}
