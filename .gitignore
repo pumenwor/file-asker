@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# File Asker: local data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+uploads/
+indexes/

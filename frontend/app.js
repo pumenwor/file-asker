@@ -1,3 +1,4 @@
+const uploadStatus = document.querySelector("#upload-status");
 const uploadForm = document.querySelector("#upload-form");
 const questionForm = document.querySelector("#question-form");
 const questionInput = document.querySelector("#question");
@@ -5,11 +6,43 @@ const statusMessage = document.querySelector("#status");
 const answer = document.querySelector("#answer");
 const askButton = questionForm.querySelector('button[type="submit"]');
 
-uploadForm.addEventListener("submit", function (event) {
+uploadForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  statusMessage.textContent =
-    "Document upload is not connected yet. It will be added later.";
+  const fileInput = document.querySelector("#document-file");
+  const selectedFile = fileInput.files[0];
+
+  if (!selectedFile) {
+    uploadStatus.textContent = "Please choose a document first.";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", selectedFile);
+
+  uploadStatus.textContent = "Processing your document...";
+
+  try {
+    const response = await fetch("/documents", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "The upload could not be processed.");
+    }
+
+    uploadStatus.textContent = data.message;
+
+    console.log("Document processing result:", data);
+  } catch (error) {
+    console.error("Document processing failed:", error);
+
+    uploadStatus.textContent =
+      error.message || "Could not process the document. Please try again.";
+  }
 });
 
 questionForm.addEventListener("submit", async function (event) {

@@ -37,8 +37,8 @@
       <h2 id="documents-heading">Documents</h2>
 
       <p>
-        Choose a text file or a text-based PDF. File upload will be
-        connected in a later step.
+        Choose a UTF-8 text file or a text-based PDF up to 5 MB.
+        For now, the app checks and extracts text but does not save the document.
       </p>
 
       <form id="upload-form">
@@ -53,6 +53,7 @@
 
         <button type="submit">Upload document</button>
       </form>
+      <p id="upload-status" role="status" aria-live="polite"></p>
 
       <h3>Available documents</h3>
 
