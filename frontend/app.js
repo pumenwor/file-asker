@@ -6,6 +6,91 @@ const statusMessage = document.querySelector("#status");
 const answer = document.querySelector("#answer");
 const askButton = questionForm.querySelector('button[type="submit"]');
 
+async function refreshDocuments() {
+  const documentList = document.querySelector("#document-list");
+
+  try {
+    const response = await fetch("/documents");
+
+    if (!response.ok) {
+      throw new Error("Could not load documents.");
+    }
+
+    const data = await response.json();
+
+    // Remove the existing list items safely.
+    documentList.replaceChildren();
+
+    if (data.documents.length === 0) {
+      const emptyItem = document.createElement("li");
+      emptyItem.textContent = "No documents uploaded yet.";
+      documentList.appendChild(emptyItem);
+      return;
+    }
+
+    for (const documentItem of data.documents) {
+      const listItem = document.createElement("li");
+      const name = document.createElement("span");
+      const deleteButton = document.createElement("button");
+
+      name.textContent = `${documentItem.filename} (${documentItem.status})`;
+
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+      deleteButton.setAttribute(
+        "aria-label",
+        `Delete ${documentItem.filename}`
+      );
+
+      deleteButton.addEventListener("click", async function () {
+        const confirmed = window.confirm(
+          `Delete "${documentItem.filename}" and its chunks?`
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        deleteButton.disabled = true;
+
+        try {
+          const deleteResponse = await fetch(
+            `/documents/${encodeURIComponent(documentItem.id)}`,
+            {
+              method: "DELETE"
+            }
+          );
+
+          const result = await deleteResponse.json();
+
+          if (!deleteResponse.ok) {
+            throw new Error(result.detail || "Could not delete document.");
+          }
+
+          await refreshDocuments();
+        } catch (error) {
+          console.error("Delete failed:", error);
+          window.alert("Could not delete the document. Please try again.");
+          deleteButton.disabled = false;
+        }
+      });
+
+      listItem.appendChild(name);
+      listItem.appendChild(document.createTextNode(" "));
+      listItem.appendChild(deleteButton);
+      documentList.appendChild(listItem);
+    }
+  } catch (error) {
+    console.error("Document list failed:", error);
+
+    documentList.replaceChildren();
+
+    const errorItem = document.createElement("li");
+    errorItem.textContent = "Could not load the document list.";
+    documentList.appendChild(errorItem);
+  }
+}
+
 uploadForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
@@ -35,6 +120,7 @@ uploadForm.addEventListener("submit", async function (event) {
     }
 
     uploadStatus.textContent = data.message;
+    await refreshDocuments();
 
     console.log("Document processing result:", data);
   } catch (error) {
@@ -89,3 +175,5 @@ questionForm.addEventListener("submit", async function (event) {
     askButton.disabled = false;
   }
 });
+
+refreshDocuments();

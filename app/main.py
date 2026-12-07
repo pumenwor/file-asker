@@ -6,8 +6,10 @@ from fastapi.staticfiles import StaticFiles
 from uuid import uuid4
 from app.documents import DocumentError, extract_document
 from app.chunking import build_document_chunks
+from app.database import create_tables, delete_document, list_documents, save_document
 
 app = FastAPI()
+create_tables()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -78,15 +80,35 @@ async def upload_document(file: UploadFile = File(...)):
         pages=extracted["pages"],
     )
 
+    save_document(
+    document_id=document_id,
+    filename=filename,
+    chunks=chunks,
+)
+    
     return {
     "document_id": document_id,
     "filename": filename,
-    "file_type": extracted["file_type"],
-    "extracted_page_entries": len(extracted["pages"]),
     "chunk_count": len(chunks),
-    "chunk_preview": chunks[0],
-    "message": (
-        "Text extracted and split into chunks successfully. "
-        "The document and chunks have not been saved yet."
-    ),
+    "message": "Document and chunks saved successfully.",
 }
+
+@app.get("/documents")
+def get_documents():
+    return {
+        "documents": list_documents()
+    }
+
+@app.delete("/documents/{document_id}")
+def remove_document(document_id: str):
+    deleted = delete_document(document_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    return {
+        "message": "Document and its chunks deleted successfully."
+    }
