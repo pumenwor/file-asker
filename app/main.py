@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from uuid import uuid4
 from app.documents import DocumentError, extract_document
+from app.chunking import build_document_chunks
 
 app = FastAPI()
 
@@ -67,18 +68,25 @@ async def upload_document(file: UploadFile = File(...)):
     except DocumentError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-    first_readable_page = next(
-        page for page in extracted["pages"] if page["text"].strip()
+    # Create one ID for this document.
+    document_id = str(uuid4())
+
+    # Split the extracted pages into chunks with source information.
+    chunks = build_document_chunks(
+        document_id=document_id,
+        document_name=filename,
+        pages=extracted["pages"],
     )
 
     return {
-        "document_id": str(uuid4()),
-        "filename": filename,
-        "file_type": extracted["file_type"],
-        "page_count": len(extracted["pages"]),
-        "preview": first_readable_page["text"].strip()[:300],
-        "message": (
-            "Text extracted successfully. "
-            "The document has not been saved or indexed yet."
-        ),
-    }
+    "document_id": document_id,
+    "filename": filename,
+    "file_type": extracted["file_type"],
+    "extracted_page_entries": len(extracted["pages"]),
+    "chunk_count": len(chunks),
+    "chunk_preview": chunks[0],
+    "message": (
+        "Text extracted and split into chunks successfully. "
+        "The document and chunks have not been saved yet."
+    ),
+}
