@@ -142,3 +142,33 @@ def delete_document(document_id: str) -> bool:
             return cursor.rowcount > 0
     finally:
         connection.close()
+
+def get_all_chunks() -> list[dict]:
+    """
+    Return saved chunks together with their document filenames.
+    """
+    connection = connect()
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                chunks.id,
+                chunks.document_id,
+                documents.filename AS document_name,
+                chunks.page_number,
+                chunks.chunk_number,
+                chunks.content
+            FROM chunks
+            JOIN documents
+                ON chunks.document_id = documents.id
+            WHERE documents.status = ?
+            ORDER BY documents.id, chunks.chunk_number
+            """,
+            ("ready",),
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+
+    finally:
+        connection.close()

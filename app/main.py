@@ -6,7 +6,8 @@ from fastapi.staticfiles import StaticFiles
 from uuid import uuid4
 from app.documents import DocumentError, extract_document
 from app.chunking import build_document_chunks
-from app.database import create_tables, delete_document, list_documents, save_document
+from app.database import create_tables, delete_document, list_documents, save_document, get_all_chunks
+from app.retrieval import keyword_search
 
 app = FastAPI()
 create_tables()
@@ -26,6 +27,9 @@ def home():
 
 class EchoRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
+
+class SearchRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
 
 @app.get("/health")
 def health_check():
@@ -111,4 +115,24 @@ def remove_document(document_id: str):
 
     return {
         "message": "Document and its chunks deleted successfully."
+    }
+
+
+@app.post("/search")
+def search_documents(payload: SearchRequest):
+    question = payload.question.strip()
+
+    if not question:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a question.",
+        )
+
+    chunks = get_all_chunks()
+    results = keyword_search(question, chunks)
+
+    return {
+        "question": question,
+        "result_count": len(results),
+        "results": results,
     }
