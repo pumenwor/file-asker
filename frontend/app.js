@@ -134,43 +134,66 @@ uploadForm.addEventListener("submit", async function (event) {
 questionForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  const message = questionInput.value.trim();
+  const question = questionInput.value.trim();
+  const sources = document.querySelector("#sources");
 
-  if (!message) {
+  if (!question) {
     statusMessage.textContent = "Please enter a question.";
     return;
   }
 
-  statusMessage.textContent = "Sending your question...";
+  statusMessage.textContent = "Searching documents and preparing an answer...";
   answer.textContent = "";
+  sources.replaceChildren();
   askButton.disabled = true;
 
   try {
-    const response = await fetch("/echo", {
+    const response = await fetch("/ask", {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json"
       },
-
       body: JSON.stringify({
-        message: message
+        question: question
       })
     });
 
-    if (!response.ok) {
-      throw new Error(`Server responded with status ${response.status}`);
-    }
-
     const data = await response.json();
 
-    answer.textContent = data.message;
-    statusMessage.textContent = "Response received.";
-  } catch (error) {
-    console.error("Echo request failed:", error);
+    if (!response.ok) {
+      throw new Error(data.detail || "Could not answer the question.");
+    }
 
+    answer.textContent = data.answer;
+
+    if (data.citations.length === 0) {
+      const note = document.createElement("p");
+      note.textContent = "No supporting passages were cited.";
+      sources.appendChild(note);
+    } else {
+      for (const citation of data.citations) {
+        const source = document.createElement("div");
+        const heading = document.createElement("strong");
+        const excerpt = document.createElement("p");
+
+        const location = citation.page_number !== null
+          ? `page ${citation.page_number}`
+          : `chunk ${citation.chunk_number}`;
+
+        heading.textContent = `${citation.document_name} — ${location}`;
+        excerpt.textContent = citation.excerpt;
+
+        source.appendChild(heading);
+        source.appendChild(excerpt);
+        sources.appendChild(source);
+      }
+    }
+
+    statusMessage.textContent = "Response received. Check the sources.";
+  } catch (error) {
+    console.error("Question request failed:", error);
     statusMessage.textContent =
-      "Could not get a response. Check that the server is running and try again.";
+      error.message || "Could not answer the question. Please try again.";
   } finally {
     askButton.disabled = false;
   }
